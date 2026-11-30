@@ -1,16 +1,41 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReiDoPlacar - Entrar</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><main><div class="cartao">
-  <img class="logo-grande" src="/img/logo.png" alt="ReiDoPlacar">
-  <h1 class="centro">Entrar</h1>
-  <form id="form">
-    <label for="email">E-mail</label><input id="email" type="email" required>
-    <label for="senha">Senha</label><input id="senha" type="password" required>
-    <button class="botao" type="submit">Entrar</button>
-    <p class="erro" id="erro"></p>
-  </form>
-  <p class="centro">Não tem conta? <a href="/cadastro.html">Cadastre-se</a></p>
-</div></main>
-<script src="/js/sessao.js"></script><script src="/js/api.js"></script><script src="/js/paginas/login.js"></script>
-</body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReiDoPlacar - Entrar</title>
+  <link rel="stylesheet" href="/css/style.css?v=3">
+</head>
+<body class="auth-page">
+  <main>
+    <div class="auth-card">
+      <div class="auth-hero">
+        <img class="logo-grande" src="/img/logo.png?v=2" alt="ReiDoPlacar">
+        <p>Monte sua liga, dê seus palpites em cada rodada e dispute a liderança com seus amigos.</p>
+        <div class="auth-pills">
+          <span>8 times da Série A</span>
+          <span>7 rodadas</span>
+          <span>Ranking ao vivo</span>
+        </div>
+      </div>
+      <div class="auth-body">
+        <h1>Bem-vindo de volta</h1>
+        <p class="auth-sub">Entre com sua conta para acessar suas ligas.</p>
+        <form id="form">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+          <button class="botao" type="submit">Entrar</button>
+          <p class="erro" id="erro" role="alert"></p>
+        </form>
+        <p class="auth-footer">Não tem conta? <a href="/cadastro.html">Cadastre-se agora</a></p>
+      </div>
+    </div>
+  </main>
+  <script src="/js/sessao.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/util.js"></script>
+  <script src="/js/paginas/login.js"></script>
+</body>
+</html>

@@ -3,17 +3,40 @@ const el = (id) => document.getElementById(id);
 let rodadaId = null;
 let statusAtual = null;
 let souDono = false;
+let totalPartidas = 0;
 
 async function carregarRodada(idEspecifico) {
   const d = idEspecifico ? await api.get('/rodadas/' + idEspecifico) : await api.get('/ligas/' + ligaId + '/rodada-atual');
   if (!d.rodada) {
     el('titulo').textContent = 'Rodada';
-    el('jogos').textContent = 'O campeonato ainda não foi gerado.';
+    el('jogos').textContent = '';
+    el('jogos').appendChild(criar('p', 'O campeonato ainda não foi gerado pelo dono da liga.', 'centro'));
     return;
   }
   rodadaId = d.rodada.id;
   statusAtual = d.rodada.status;
+  totalPartidas = d.partidas.length;
   desenhar(d);
+}
+
+function atualizarResumoPreenchimento() {
+  const box = document.getElementById('resumo-preenchimento');
+  if (!box) return;
+  const campos = document.querySelectorAll('#jogos input');
+  const porPartida = {};
+  campos.forEach((i) => {
+    porPartida[i.dataset.partida] = porPartida[i.dataset.partida] || {};
+    porPartida[i.dataset.partida][i.dataset.lado] = i.value;
+  });
+  let completos = 0;
+  for (const id in porPartida) {
+    if (porPartida[id].casa !== '' && porPartida[id].fora !== '') completos++;
+  }
+  const faltam = totalPartidas - completos;
+  box.className = faltam === 0 ? 'resumo-preenchimento completo' : 'resumo-preenchimento';
+  box.textContent = faltam === 0
+    ? completos + ' de ' + totalPartidas + ' jogos preenchidos · Rodada completa!'
+    : completos + ' de ' + totalPartidas + ' jogos preenchidos · Preencha todos para completar a rodada';
 }
 
 function desenhar(d) {
@@ -21,30 +44,53 @@ function desenhar(d) {
   el('titulo').textContent = 'Rodada ' + d.rodada.numero + ' de ' + d.rodada.total + ' · ' + textoRodada[d.rodada.status];
   const jogos = el('jogos');
   jogos.textContent = '';
+  jogos.appendChild(legendaPontuacao());
+
+  if (aberta) {
+    const resumo = criar('div', '', 'resumo-preenchimento');
+    resumo.id = 'resumo-preenchimento';
+    jogos.appendChild(resumo);
+  }
+
   d.partidas.forEach((p) => {
     const meio = criar('div', null, 'meio');
     if (aberta) {
+      const linhaInputs = criar('div', null, 'placar-inputs');
       const a = criar('input'); const b = criar('input');
-      [a, b].forEach((i) => { i.type = 'number'; i.min = 0; i.dataset.partida = p.id; });
+      [a, b].forEach((i) => {
+        i.type = 'number';
+        i.min = 0;
+        i.inputMode = 'numeric';
+        i.placeholder = '0';
+        i.dataset.partida = p.id;
+        i.addEventListener('input', atualizarResumoPreenchimento);
+      });
       a.dataset.lado = 'casa'; b.dataset.lado = 'fora';
+      a.setAttribute('aria-label', 'Gols ' + p.casa.nome);
+      b.setAttribute('aria-label', 'Gols ' + p.fora.nome);
       if (p.meuPalpite) { a.value = p.meuPalpite.golsCasa; b.value = p.meuPalpite.golsFora; }
-      meio.append(a, criar('span', ' x '), b);
+      linhaInputs.append(a, criar('span', '×', 'placar-x'), b);
+      meio.appendChild(linhaInputs);
     } else {
-      if (p.golsCasa !== null) meio.appendChild(criar('div', p.golsCasa + ' x ' + p.golsFora));
-      meio.appendChild(criar('div', p.meuPalpite ? 'Palpite ' + p.meuPalpite.golsCasa + ' x ' + p.meuPalpite.golsFora : 'sem palpite'));
-      if (p.meuPalpite && p.meuPalpite.pontos !== null) meio.appendChild(criar('div', p.meuPalpite.pontos + ' pts', 'pontos'));
+      if (p.golsCasa !== null) meio.appendChild(criar('div', p.golsCasa + ' × ' + p.golsFora, 'placar-oficial'));
+      meio.appendChild(criar('div', p.meuPalpite ? 'Palpite: ' + p.meuPalpite.golsCasa + ' × ' + p.meuPalpite.golsFora : 'Sem palpite', 'palpite-texto'));
+      if (p.meuPalpite && p.meuPalpite.pontos !== null) meio.appendChild(badgePontos(p.meuPalpite.pontos));
     }
     jogos.appendChild(linhaJogo(p, meio));
   });
+
+  if (aberta) atualizarResumoPreenchimento();
 
   const rodape = el('rodape');
   rodape.textContent = '';
   if (aberta) {
     const b = criar('button', 'Salvar palpites', 'botao');
-    b.onclick = salvar;
+    b.type = 'button';
+    b.onclick = () => salvar(b);
     rodape.appendChild(b);
   } else if (d.rodada.status === 'finalizada' && d.rodada.numero < 7) {
     const b = criar('button', 'Ir para a próxima rodada', 'botao');
+    b.type = 'button';
     b.onclick = () => { el('aviso').hidden = true; carregarRodada().catch(mostrarErro); };
     rodape.appendChild(b);
   }
@@ -56,7 +102,7 @@ function mostrarErro(err) {
   el('erro').textContent = err.message === 'Failed to fetch' ? 'Sem conexão' : err.message;
 }
 
-async function salvar() {
+async function salvar(btn) {
   el('erro').textContent = '';
   erroDaConsulta = false;
   el('ok').textContent = '';
@@ -77,14 +123,20 @@ async function salvar() {
     palpites.push({ partidaId: Number(id), golsCasa: gc, golsFora: gf });
   }
   if (!palpites.length) { el('erro').textContent = 'Preencha pelo menos um jogo'; return; }
-  try {
-    await api.put('/rodadas/' + rodadaId + '/palpites', { palpites });
-    el('ok').textContent = 'Palpites salvos';
-  } catch (err) {
-    const encerrado = err.message === 'Palpites encerrados';
-    el('erro').textContent = encerrado ? 'Não é possível salvar seu palpite, pois a rodada já começou' : err.message;
-    if (encerrado) travou();
-  }
+
+  await comCarregamento(btn, 'Salvando palpites...', async () => {
+    try {
+      await api.put('/rodadas/' + rodadaId + '/palpites', { palpites });
+      const faltam = totalPartidas - palpites.length;
+      el('ok').textContent = faltam > 0
+        ? 'Palpites salvos! Falta(m) ' + faltam + ' jogo(s) para completar a rodada.'
+        : 'Todos os palpites da rodada foram salvos com sucesso!';
+    } catch (err) {
+      const encerrado = err.message === 'Palpites encerrados';
+      el('erro').textContent = encerrado ? 'Não é possível salvar seu palpite, pois a rodada já começou' : err.message;
+      if (encerrado) travou();
+    }
+  });
 }
 
 function travou() {
@@ -122,9 +174,12 @@ async function verificarStatus() {
   try {
     const liga = await api.get('/ligas/' + ligaId);
     souDono = liga.souDono;
-    abasLiga(ligaId, souDono, 'rodada');
+    abasLiga(ligaId, souDono, 'rodada', liga.nome);
     await carregarRodada();
-  } catch (err) { mostrarErro(err); }
+  } catch (err) {
+    el('jogos').textContent = '';
+    mostrarErro(err);
+  }
   setInterval(verificarStatus, 3000);
   document.addEventListener('visibilitychange', verificarStatus);
 })();

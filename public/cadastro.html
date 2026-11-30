@@ -1,18 +1,45 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReiDoPlacar - Cadastro</title><link rel="stylesheet" href="/css/style.css"></head>
-<body><main><div class="cartao">
-  <img class="logo-grande" src="/img/logo.png" alt="ReiDoPlacar">
-  <h1 class="centro">Criar conta</h1>
-  <form id="form">
-    <label for="nome">Nome</label><input id="nome" required minlength="2" maxlength="100">
-    <label for="email">E-mail</label><input id="email" type="email" required>
-    <label for="senha">Senha (mínimo 6 caracteres)</label><input id="senha" type="password" required minlength="6">
-    <label for="confirmar">Confirmar senha</label><input id="confirmar" type="password" required>
-    <button class="botao" type="submit">Cadastrar</button>
-    <p class="erro" id="erro"></p>
-  </form>
-  <p class="centro">Já tem conta? <a href="/index.html">Entrar</a></p>
-</div></main>
-<script src="/js/sessao.js"></script><script src="/js/api.js"></script><script src="/js/paginas/cadastro.js"></script>
-</body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReiDoPlacar - Cadastro</title>
+  <link rel="stylesheet" href="/css/style.css?v=3">
+</head>
+<body class="auth-page">
+  <main>
+    <div class="auth-card">
+      <div class="auth-hero">
+        <img class="logo-grande" src="/img/logo.png?v=2" alt="ReiDoPlacar">
+        <p>Crie sua conta gratuita e entre em campo para disputar o topo do ranking.</p>
+        <div class="auth-pills">
+          <span>Ligas com amigos</span>
+          <span>28 jogos</span>
+          <span>Placar exato = 10 pts</span>
+        </div>
+      </div>
+      <div class="auth-body">
+        <h1>Criar conta</h1>
+        <p class="auth-sub">Leva menos de um minuto para começar a palpitar.</p>
+        <form id="form">
+          <label for="nome">Nome</label>
+          <input id="nome" autocomplete="name" placeholder="Como quer aparecer no ranking" required minlength="2" maxlength="100">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
+          <label for="senha">Senha (mínimo 6 caracteres)</label>
+          <input id="senha" type="password" autocomplete="new-password" placeholder="Crie uma senha" required minlength="6">
+          <label for="confirmar">Confirmar senha</label>
+          <input id="confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+          <button class="botao" type="submit">Cadastrar</button>
+          <p class="erro" id="erro" role="alert"></p>
+        </form>
+        <p class="auth-footer">Já tem conta? <a href="/index.html">Fazer login</a></p>
+      </div>
+    </div>
+  </main>
+  <script src="/js/sessao.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/util.js"></script>
+  <script src="/js/paginas/cadastro.js"></script>
+</body>
+</html>
