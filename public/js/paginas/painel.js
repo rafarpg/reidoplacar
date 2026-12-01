@@ -73,20 +73,20 @@ function desenharGestao(d, liga) {
   box.textContent = '';
   if (!souDono) return;
   const cartao = criar('div', null, 'cartao');
-  cartao.appendChild(criar('h2', 'Gestão da rodada (Dono)'));
+  cartao.appendChild(criar('h2', 'Gestão da rodada'));
   if (!d.rodada) {
     cartao.appendChild(criar('p', 'Quando os participantes entrarem, gere a tabela de 7 rodadas para iniciar o bolão.'));
     const a = criar('a', 'Ir para gerar campeonato', 'botao');
     a.href = '/liga/gerenciar.html?id=' + ligaId;
     cartao.appendChild(a);
   } else if (d.rodada.status === 'aberta') {
-    cartao.appendChild(botaoAcao('Iniciar rodada (travar palpites)', '/rodadas/' + d.rodada.id + '/iniciar', {
+    cartao.appendChild(botaoAcao('Iniciar rodada', '/rodadas/' + d.rodada.id + '/iniciar', {
       titulo: 'Iniciar rodada',
       mensagem: 'Deseja iniciar a rodada? A partir deste momento os palpites serão encerrados para todos os participantes.',
       textoConfirmar: 'Iniciar rodada',
     }, 'Iniciando rodada...'));
   } else if (d.rodada.status === 'em_andamento') {
-    cartao.appendChild(botaoAcao('Sortear e ver resultados', '/rodadas/' + d.rodada.id + '/resultados', null, 'Sorteando resultados...'));
+    cartao.appendChild(botaoAcao('Ver resultados', '/rodadas/' + d.rodada.id + '/resultados', null, 'Carregando resultados...'));
   } else {
     cartao.appendChild(criar('p', 'Campeonato finalizado. Liga encerrada.'));
   }

@@ -42,7 +42,7 @@ async function carregarCampeonato(liga) {
       }, 'Iniciando...'));
     }
     if (r.status === 'em_andamento') {
-      acao.appendChild(botao('Ver resultados', '/rodadas/' + r.id + '/resultados', null, 'Sorteando...'));
+      acao.appendChild(botao('Ver resultados', '/rodadas/' + r.id + '/resultados', null, 'Carregando...'));
     }
     tr.append(criar('td', r.numero), criar('td', textoRodada[r.status] || r.status), acao);
     corpo.appendChild(tr);
